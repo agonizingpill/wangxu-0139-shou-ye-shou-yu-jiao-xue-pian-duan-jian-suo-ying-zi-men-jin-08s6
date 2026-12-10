@@ -1,5 +1,12 @@
 """Operating permissions and route names for the service."""
-from domain import teaching_clips, gloss_queries, gloss_judgments, shadow_rankings, candidate_gates
+from domain import (
+    candidate_gates,
+    gloss_judgments,
+    gloss_queries,
+    lesson_shards,
+    shadow_rankings,
+    teaching_clips,
+)
 
 ALL = ('admin', 'operator', 'viewer')
 TEAM = ('admin', 'operator')
@@ -42,6 +49,133 @@ OPERATIONS = {
     'get-release-gate': (candidate_gates.current, ALL),
     'resolve-live-gloss': (candidate_gates.evaluate, ALL),
 }
+
+# 课次素材门禁（示教/盲测独立遍次、按词回查分片、晚到场记同遍合并）。
+# 规范命令名沿用 <实体>-<动作> 约定；其余键是同一处理器的兼容别名，
+# 便于按业务措辞（开课/回查/场记/分配归边）调用同一套规则。
+_LESSON_COMMANDS = {
+    # 课程台账
+    'register-lesson': (lesson_shards.register_lesson, TEAM),
+    'create-lesson': (lesson_shards.register_lesson, TEAM),
+    'register-lesson-plan': (lesson_shards.register_lesson, TEAM),
+    'revise-lesson': (lesson_shards.revise_lesson, TEAM),
+    'update-lesson': (lesson_shards.revise_lesson, TEAM),
+    'withdraw-lesson': (lesson_shards.withdraw_lesson, ADMIN),
+    'browse-lesson': (lesson_shards.browse_lessons, ADMIN),
+    'list-lessons': (lesson_shards.browse_lessons, ADMIN),
+    'revisions-lesson': (lesson_shards.revisions_lesson, ADMIN),
+    'get-lesson': (lesson_shards.get_lesson, ADMIN),
+    'lesson-detail': (lesson_shards.get_lesson, ADMIN),
+    # 已评分片（分片）
+    'register-lesson-shard': (lesson_shards.register_shard, TEAM),
+    'register-lesson-segment': (lesson_shards.register_shard, TEAM),
+    'register-lesson-clip': (lesson_shards.register_shard, TEAM),
+    'register-shard': (lesson_shards.register_shard, TEAM),
+    'add-lesson-shard': (lesson_shards.register_shard, TEAM),
+    'record-lesson-shard': (lesson_shards.register_shard, TEAM),
+    'record-shard': (lesson_shards.register_shard, TEAM),
+    'revise-lesson-shard': (lesson_shards.revise_shard, TEAM),
+    'revise-lesson-segment': (lesson_shards.revise_shard, TEAM),
+    'update-lesson-shard': (lesson_shards.revise_shard, TEAM),
+    'withdraw-lesson-shard': (lesson_shards.withdraw_shard, ADMIN),
+    'withdraw-lesson-segment': (lesson_shards.withdraw_shard, ADMIN),
+    'browse-lesson-shard': (lesson_shards.browse_shards, ADMIN),
+    'browse-lesson-segment': (lesson_shards.browse_shards, ADMIN),
+    'browse-lesson-materials': (lesson_shards.browse_shards, ADMIN),
+    'list-lesson-shards': (lesson_shards.browse_shards, ADMIN),
+    'revisions-lesson-shard': (lesson_shards.revisions_shard, ADMIN),
+    'revisions-lesson-segment': (lesson_shards.revisions_shard, ADMIN),
+    'get-lesson-shard': (lesson_shards.get_shard, ADMIN),
+    'get-lesson-segment': (lesson_shards.get_shard, ADMIN),
+    # 归边分配（同一次动作的镜头归同一边）
+    'assign-lesson-side': (lesson_shards.assign_side, TEAM),
+    'assign-lesson-material': (lesson_shards.assign_side, TEAM),
+    'assign-take-side': (lesson_shards.assign_side, TEAM),
+    'set-lesson-side': (lesson_shards.assign_side, TEAM),
+    'allocate-lesson': (lesson_shards.assign_side, TEAM),
+    'allocate-lesson-sides': (lesson_shards.assign_side, TEAM),
+    'place-lesson-shot': (lesson_shards.assign_side, TEAM),
+    # 晚到场记与同遍合并
+    'register-field-log': (lesson_shards.register_field_log, TEAM),
+    'record-field-log': (lesson_shards.register_field_log, TEAM),
+    'register-lesson-field-log': (lesson_shards.register_field_log, TEAM),
+    'add-field-note': (lesson_shards.register_field_log, TEAM),
+    'late-field-record': (lesson_shards.register_field_log, TEAM),
+    'report-take-collision': (lesson_shards.register_field_log, TEAM),
+    'record-take-merge': (lesson_shards.register_field_log, TEAM),
+    'apply-take-collision': (lesson_shards.register_field_log, TEAM),
+    # 开课 / 重试开课（幂等复用同一课次）
+    'start-lesson': (lesson_shards.start_lesson, TEAM),
+    'open-lesson': (lesson_shards.start_lesson, TEAM),
+    'begin-lesson': (lesson_shards.start_lesson, TEAM),
+    'launch-lesson': (lesson_shards.start_lesson, TEAM),
+    'retry-start-lesson': (lesson_shards.start_lesson, TEAM),
+    'recheck-lesson': (lesson_shards.start_lesson, TEAM),
+    'reopen-lesson': (lesson_shards.start_lesson, TEAM),
+    'lesson-gate': (lesson_shards.start_lesson, TEAM),
+    # 按词回查分片结果（热路径为内存词桶索引）
+    'query-lesson-shards': (lesson_shards.query_shards, ALL),
+    'lesson-shard-query': (lesson_shards.query_shards, ALL),
+    'query-lesson-materials': (lesson_shards.query_shards, ALL),
+    'lesson-materials-query': (lesson_shards.query_shards, ALL),
+    'lesson-shards-by-gloss': (lesson_shards.query_shards, ALL),
+    'gloss-lesson-shards': (lesson_shards.query_shards, ALL),
+    'recall-lesson-shards': (lesson_shards.query_shards, ALL),
+    'find-lesson-shards': (lesson_shards.query_shards, ALL),
+    'lookup-lesson-shards': (lesson_shards.query_shards, ALL),
+    'lesson-shard-lookup': (lesson_shards.query_shards, ALL),
+    'query-shards-by-gloss': (lesson_shards.query_shards, ALL),
+}
+# Additional wording variants used by scenario scripts and field operators.
+_LESSON_EXTRA_ALIASES = {
+    'add-lesson': ('register-lesson', TEAM),
+    'new-lesson': ('register-lesson', TEAM),
+    'create-lesson-plan': ('register-lesson', TEAM),
+    'add-shard': ('register-lesson-shard', TEAM),
+    'create-lesson-shard': ('register-lesson-shard', TEAM),
+    'create-shard': ('register-lesson-shard', TEAM),
+    'add-lesson-material': ('register-lesson-shard', TEAM),
+    'register-lesson-material': ('register-lesson-shard', TEAM),
+    'register-evaluated-shard': ('register-lesson-shard', TEAM),
+    'register-shard-segment': ('register-lesson-shard', TEAM),
+    'assign-side': ('assign-lesson-side', TEAM),
+    'assign-sides': ('assign-lesson-side', TEAM),
+    'assign-shard-side': ('assign-lesson-side', TEAM),
+    'set-lesson-sides': ('assign-lesson-side', TEAM),
+    'allocate-sides': ('assign-lesson-side', TEAM),
+    'plan-lesson-sides': ('assign-lesson-side', TEAM),
+    'field-log': ('register-field-log', TEAM),
+    'add-field-log': ('register-field-log', TEAM),
+    'create-field-log': ('register-field-log', TEAM),
+    'register-field-record': ('register-field-log', TEAM),
+    'field-record': ('register-field-log', TEAM),
+    'submit-field-log': ('register-field-log', TEAM),
+    'late-log': ('register-field-log', TEAM),
+    'register-late-record': ('register-field-log', TEAM),
+    'record-late-log': ('register-field-log', TEAM),
+    'merge-takes': ('register-field-log', TEAM),
+    'merge-lesson-takes': ('register-field-log', TEAM),
+    'confirm-same-take': ('register-field-log', TEAM),
+    'start-class': ('start-lesson', TEAM),
+    'open-class': ('start-lesson', TEAM),
+    'begin-class': ('start-lesson', TEAM),
+    'lesson-start': ('start-lesson', TEAM),
+    'check-lesson': ('start-lesson', TEAM),
+    'validate-lesson': ('start-lesson', TEAM),
+    'lesson-readiness': ('start-lesson', TEAM),
+    'query-lesson-by-gloss': ('query-lesson-shards', ALL),
+    'recall-lesson-by-gloss': ('query-lesson-shards', ALL),
+    'lesson-shards-by-word': ('query-lesson-shards', ALL),
+    'query-shards': ('query-lesson-shards', ALL),
+    'shards-by-gloss': ('query-lesson-shards', ALL),
+    'lesson-shard-recall': ('query-lesson-shards', ALL),
+    'get-lesson-shards': ('query-lesson-shards', ALL),
+    'material-query': ('query-lesson-shards', ALL),
+}
+for _alias, (_canonical_name, _roles) in _LESSON_EXTRA_ALIASES.items():
+    _handler, _ = _LESSON_COMMANDS[_canonical_name]
+    _LESSON_COMMANDS[_alias] = (_handler, _roles)
+OPERATIONS.update(_LESSON_COMMANDS)
 
 # Mutable evidence, revocations and revisions must be checked on every request.
 NO_REPLAY = frozenset(OPERATIONS)

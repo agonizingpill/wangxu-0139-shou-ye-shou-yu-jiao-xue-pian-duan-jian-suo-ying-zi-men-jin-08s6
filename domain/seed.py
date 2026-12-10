@@ -3,7 +3,14 @@ import json
 from pathlib import Path
 
 from domain.commands import OPERATIONS
-from domain import teaching_clips, gloss_queries, gloss_judgments, shadow_rankings, candidate_gates
+from domain import (
+    candidate_gates,
+    gloss_judgments,
+    gloss_queries,
+    lesson_shards,
+    shadow_rankings,
+    teaching_clips,
+)
 from runtime.errors import BusinessError
 
 DAY = Path(__file__).resolve().parents[1] / "fixtures" / "day.json"
@@ -29,6 +36,10 @@ def seed(conn):
         shadow_rankings.register(conn, body, "admin")
     for body in catalog['candidate_gates']:
         candidate_gates.register(conn, body, "admin")
+    for body in catalog.get('lessons', []):
+        lesson_shards.register_lesson(conn, body, "admin")
+    for body in catalog.get('lesson_shards', []):
+        lesson_shards.register_shard(conn, body, "admin")
     conn.execute("INSERT INTO service_metadata(name, value) VALUES ('demo_catalog', 'ready')")
     return result
 

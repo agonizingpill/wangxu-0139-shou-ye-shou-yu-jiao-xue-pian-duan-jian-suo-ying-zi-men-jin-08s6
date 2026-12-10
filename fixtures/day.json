@@ -92,6 +92,138 @@
         "preferred": "candidate",
         "release_group": "课堂值班组"
       }
+    ],
+    "lessons": [
+      {
+        "code": "LS-N-LIB",
+        "dialect": "north",
+        "gloss": "library card",
+        "teacher": "北区老师",
+        "teaching_camera": "wide",
+        "blind_camera": "normal"
+      },
+      {
+        "code": "LS-N-HAND",
+        "dialect": "north",
+        "gloss": "handshape difference",
+        "teacher": "北区老师",
+        "teaching_camera": "wide",
+        "blind_camera": "normal"
+      }
+    ],
+    "lesson_shards": [
+      {
+        "code": "LSH-LW-1",
+        "lesson": "LS-N-LIB",
+        "dialect": "north",
+        "gloss": "library card",
+        "reel": "REEL-N-WIDE",
+        "take_id": "TK-LW",
+        "camera": "wide",
+        "side": "teaching",
+        "playable": 1,
+        "grade": 3,
+        "asset": "hall-wide-01.mp4",
+        "start_ms": 1200,
+        "stop_ms": 2600,
+        "annotator": "北组双评合议"
+      },
+      {
+        "code": "LSH-LW-2",
+        "lesson": "LS-N-LIB",
+        "dialect": "north",
+        "gloss": "library card",
+        "reel": "REEL-N-WIDE",
+        "take_id": "TK-LW",
+        "camera": "wide",
+        "side": "teaching",
+        "playable": 1,
+        "grade": 3,
+        "asset": "hall-wide-02.mp4",
+        "start_ms": 2600,
+        "stop_ms": 3900,
+        "annotator": "北组双评合议"
+      },
+      {
+        "code": "LSH-LN-1",
+        "lesson": "LS-N-LIB",
+        "dialect": "north",
+        "gloss": "library card",
+        "reel": "REEL-N-NORMAL",
+        "take_id": "TK-LN",
+        "camera": "normal",
+        "side": "blind",
+        "playable": 1,
+        "grade": 2,
+        "asset": "hall-normal-01.mp4",
+        "start_ms": 1500,
+        "stop_ms": 3100,
+        "annotator": "北组复核"
+      },
+      {
+        "code": "LSH-LC-1",
+        "lesson": "LS-N-LIB",
+        "dialect": "north",
+        "gloss": "library card",
+        "reel": "REEL-N-CLOSE",
+        "take_id": "TK-LC",
+        "camera": "closeup",
+        "side": "teaching",
+        "playable": 1,
+        "grade": 3,
+        "asset": "hand-closeup-fingertips.mp4",
+        "start_ms": 800,
+        "stop_ms": 2400,
+        "annotator": "北组双评合议"
+      },
+      {
+        "code": "LSH-HW-1",
+        "lesson": "LS-N-HAND",
+        "dialect": "north",
+        "gloss": "handshape difference",
+        "reel": "REEL-H-WIDE",
+        "take_id": "TK-HW",
+        "camera": "wide",
+        "side": "teaching",
+        "playable": 1,
+        "grade": 3,
+        "asset": "handlesson-wide.mp4",
+        "start_ms": 1000,
+        "stop_ms": 2800,
+        "annotator": "北组双评合议"
+      },
+      {
+        "code": "LSH-HN-1",
+        "lesson": "LS-N-HAND",
+        "dialect": "north",
+        "gloss": "handshape difference",
+        "reel": "REEL-H-NORMAL",
+        "take_id": "TK-HN",
+        "camera": "normal",
+        "side": "blind",
+        "playable": 1,
+        "grade": 2,
+        "asset": "handlesson-normal.mp4",
+        "start_ms": 1100,
+        "stop_ms": 2900,
+        "annotator": "北组复核"
+      },
+      {
+        "code": "LSH-HC-1",
+        "lesson": "LS-N-HAND",
+        "dialect": "north",
+        "gloss": "handshape difference",
+        "reel": "REEL-H-CLOSE",
+        "take_id": "TK-HC",
+        "camera": "closeup",
+        "side": "blind",
+        "playable": 1,
+        "grade": 3,
+        "asset": "handshape-closeup-subtle.mp4",
+        "start_ms": 900,
+        "stop_ms": 2600,
+        "annotator": "北组双评合议"
+      }
     ]
   },
   "steps": [
@@ -153,6 +285,115 @@
       {
         "status": "baseline",
         "clips": []
+      }
+    ],
+    [
+      "按词回查图书馆词的分片并确认近景归示教",
+      "query-lesson-shards",
+      "viewer",
+      {
+        "gloss": "library card"
+      },
+      {
+        "status": "queried",
+        "count": 4,
+        "closeup_side": "teaching"
+      }
+    ],
+    [
+      "全景示教加普通机位盲测通过两遍独立校验开课",
+      "start-lesson",
+      "operator",
+      {
+        "code": "LS-N-LIB"
+      },
+      {
+        "status": "opened",
+        "session_no": 1,
+        "session_count": 1,
+        "created_session": true
+      }
+    ],
+    [
+      "晚到场记称普通机位与全景是同一遍",
+      "register-field-log",
+      "operator",
+      {
+        "code": "LOG-LIB-1",
+        "lesson": "LS-N-LIB",
+        "kind": "take_collision",
+        "take_id": "TK-LN",
+        "same_as": "TK-LW",
+        "camera": "normal",
+        "note": "场记补报：普通机位与全景拍的是同一次动作"
+      },
+      {
+        "status": "missing_blind_material",
+        "log_code": "LOG-LIB-1"
+      }
+    ],
+    [
+      "重试开课复用同一课次并标缺盲测素材",
+      "start-lesson",
+      "operator",
+      {
+        "code": "LS-N-LIB"
+      },
+      {
+        "status": "missing_blind_material",
+        "session_no": 1,
+        "session_count": 1
+      }
+    ],
+    [
+      "台账复核本课缺盲测素材标记",
+      "get-lesson",
+      "admin",
+      {
+        "code": "LS-N-LIB"
+      },
+      {
+        "status": "missing_blind_material",
+        "session_no": 1
+      }
+    ],
+    [
+      "另一课把独立近景留给盲测，碰撞后仍有未看过的动作",
+      "start-lesson",
+      "operator",
+      {
+        "code": "LS-N-HAND"
+      },
+      {
+        "status": "opened",
+        "session_no": 1
+      }
+    ],
+    [
+      "该课晚到同遍记录后近景仍构成盲测",
+      "register-field-log",
+      "operator",
+      {
+        "code": "LOG-HAND-1",
+        "lesson": "LS-N-HAND",
+        "take_id": "TK-HN",
+        "same_as": "TK-HW"
+      },
+      {
+        "status": "opened"
+      }
+    ],
+    [
+      "按词回查形近词确认近景归盲测",
+      "query-lesson-shards",
+      "viewer",
+      {
+        "gloss": "handshape difference"
+      },
+      {
+        "status": "queried",
+        "count": 3,
+        "closeup_side": "blind"
       }
     ]
   ]
