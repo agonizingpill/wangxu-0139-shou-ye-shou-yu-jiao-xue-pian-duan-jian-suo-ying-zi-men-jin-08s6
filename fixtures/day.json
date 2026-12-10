@@ -1,0 +1,159 @@
+{
+  "catalog": {
+    "teaching_clips": [
+      {
+        "code": "CL-N",
+        "dialect": "north",
+        "gloss": "library card",
+        "start_ms": 12600,
+        "stop_ms": 16700,
+        "allowed": 1,
+        "asset": "hall-north-short.mp4",
+        "edition": 3
+      },
+      {
+        "code": "CL-S",
+        "dialect": "south",
+        "gloss": "library card",
+        "start_ms": 16200,
+        "stop_ms": 20200,
+        "allowed": 1,
+        "asset": "south-library.mp4",
+        "edition": 2
+      }
+    ],
+    "gloss_queries": [
+      {
+        "code": "Q-N",
+        "dialect": "north",
+        "utterance": "library card",
+        "normalize_mode": "nfc",
+        "instruction": "教学词不含句子语法",
+        "sample_count": 1,
+        "release_channel": "lesson-v1"
+      },
+      {
+        "code": "Q-S",
+        "dialect": "south",
+        "utterance": "library card",
+        "normalize_mode": "nfc",
+        "instruction": "南区借阅手语",
+        "sample_count": 1,
+        "release_channel": "lesson-v1"
+      }
+    ],
+    "gloss_judgments": [
+      {
+        "code": "LAB-N",
+        "query": "Q-N",
+        "clip": "CL-N",
+        "grade": 3,
+        "clip_seen": 1,
+        "query_seen": 1,
+        "annotator": "北组双评合议"
+      },
+      {
+        "code": "LAB-S",
+        "query": "Q-S",
+        "clip": "CL-S",
+        "grade": 2,
+        "clip_seen": 1,
+        "query_seen": 1,
+        "annotator": "南组复核"
+      }
+    ],
+    "shadow_rankings": [
+      {
+        "code": "RANK-N",
+        "query": "Q-N",
+        "revision_tag": "october-calibrated",
+        "candidate": "CL-N",
+        "baseline": "CL-N",
+        "arrival": 970,
+        "query_seen": 1
+      },
+      {
+        "code": "RANK-S",
+        "query": "Q-S",
+        "revision_tag": "october-calibrated",
+        "candidate": "CL-S",
+        "baseline": "CL-S",
+        "arrival": 981,
+        "query_seen": 1
+      }
+    ],
+    "candidate_gates": [
+      {
+        "code": "G-SIGN",
+        "revision_tag": "october-calibrated",
+        "oldest_sample": 950,
+        "minimum_each": 1,
+        "max_drop": 0.08,
+        "preferred": "candidate",
+        "release_group": "课堂值班组"
+      }
+    ]
+  },
+  "steps": [
+    [
+      "核对北区词元",
+      "gloss-query-terms",
+      "viewer",
+      {
+        "code": "Q-N"
+      },
+      {
+        "status": "tokenized"
+      }
+    ],
+    [
+      "统计南区配对影子结果",
+      "compare-shadow-query",
+      "operator",
+      {
+        "code": "RANK-S"
+      },
+      {
+        "status": "measured"
+      }
+    ],
+    [
+      "上线取候选检索",
+      "resolve-live-gloss",
+      "viewer",
+      {
+        "code": "G-SIGN",
+        "query": "Q-N"
+      },
+      {
+        "status": "candidate"
+      }
+    ],
+    [
+      "课堂撤回北区片段播放授权",
+      "revise-gloss-clip",
+      "operator",
+      {
+        "code": "CL-N",
+        "if_revision": 1,
+        "allowed": 0
+      },
+      {
+        "revision": 2
+      }
+    ],
+    [
+      "旧授权片段切回后亦不提供",
+      "resolve-live-gloss",
+      "viewer",
+      {
+        "code": "G-SIGN",
+        "query": "Q-N"
+      },
+      {
+        "status": "baseline",
+        "clips": []
+      }
+    ]
+  ]
+}
